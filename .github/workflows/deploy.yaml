@@ -50,15 +50,16 @@ jobs:
         uses: actions/cache@v4
         with:
           path: node_modules
-          key: ${{ runner.os }}-node-v2-${{ hashFiles('**/package-lock.json') }}
+          key: ${{ runner.os }}-node-v3-${{ hashFiles('**/package-lock.json') }}
           restore-keys: |
-            ${{ runner.os }}-node-v2-
+            ${{ runner.os }}-node-v3-
 
       - name: Install dependencies
         if: steps.cache-node-modules.outputs.cache-hit != 'true'
         run: |
           npm ci --ignore-scripts
           npm rebuild sharp
+          npm install --no-save pagefind@1
 
       - name: Run linters
         run: npm run lint:all
@@ -91,15 +92,16 @@ jobs:
         uses: actions/cache@v4
         with:
           path: node_modules
-          key: ${{ runner.os }}-node-v2-${{ hashFiles('**/package-lock.json') }}
+          key: ${{ runner.os }}-node-v3-${{ hashFiles('**/package-lock.json') }}
           restore-keys: |
-            ${{ runner.os }}-node-v2-
+            ${{ runner.os }}-node-v3-
 
       - name: Install dependencies
         if: steps.cache-node-modules.outputs.cache-hit != 'true'
         run: |
           npm ci --ignore-scripts
           npm rebuild sharp
+          npm install --no-save pagefind@1
 
       - name: Build production site
         env:
