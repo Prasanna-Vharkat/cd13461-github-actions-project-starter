@@ -43,7 +43,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "18"
 
       - name: Cache node_modules
         id: cache-node-modules
@@ -56,7 +56,7 @@ jobs:
 
       - name: Install dependencies
         if: steps.cache-node-modules.outputs.cache-hit != 'true'
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       - name: Run linters
         run: npm run lint:all
@@ -82,7 +82,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "18"
 
       - name: Cache node_modules
         id: cache-node-modules
@@ -95,7 +95,7 @@ jobs:
 
       - name: Install dependencies
         if: steps.cache-node-modules.outputs.cache-hit != 'true'
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       - name: Build production site
         env:
@@ -113,41 +113,3 @@ jobs:
     if: success() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     permissions:
-      pages: write
-      id-token: write
-      issues: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-
-    steps:
-      - name: Download built site
-        uses: actions/download-artifact@v4
-        with:
-          name: github-pages
-          path: ./downloaded-site
-
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
-
-      - name: Create deployment status issue
-        if: always()
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          DEPLOY_OUTCOME: ${{ steps.deployment.outcome }}
-          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
-          REPO: ${{ github.repository }}
-        run: |
-          DEPLOY_DATE="$(date -u +'%Y-%m-%d')"
-          if [ "$DEPLOY_OUTCOME" = "success" ]; then
-            STATUS="succeeded"
-            SITE_URL="$PAGE_URL"
-          else
-            STATUS="failed"
-            SITE_URL="${PAGE_URL:-https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/}"
-          fi
-          gh issue create \
-            --repo "$REPO" \
-            --title "${DEPLOY_DATE} - Deployment: ${STATUS}" \
-            --body "URL: ${SITE_URL}"
